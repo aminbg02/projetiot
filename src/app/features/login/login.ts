@@ -54,6 +54,8 @@ export class Login {
           this.dataService.setCurrentUser(result.userData);
           if (result.userType === 'teacher') {
             this.router.navigate(['/teacher-dashboard']);
+          } else if (result.userType === 'admin') {
+            this.router.navigate(['/admin-dashboard']);
           } else {
             this.router.navigate(['/student-dashboard']);
           }

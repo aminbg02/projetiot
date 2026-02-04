@@ -20,7 +20,6 @@ export class TeacherDashboard implements OnInit {
   subjects: { name: string, sessions: Session[] }[] = [];
   selectedSubject: { name: string, sessions: Session[] } | null = null;
 
-
   // Modal State
   showModal = false;
   showSuccessModal = false;
@@ -51,7 +50,7 @@ export class TeacherDashboard implements OnInit {
 
   loadSessions() {
     if (this.teacher) {
-      console.log('Subscribing to sessions...');
+
       const sessions$ = this.dataService.getSessionsForTeacher(this.teacher.id);
 
       // We also need to get the teacher doc again to see if 'subjects' array changed? 
@@ -97,7 +96,7 @@ export class TeacherDashboard implements OnInit {
         }
 
         this.subjects = Object.values(groups);
-        console.log('Subjects processed:', this.subjects.length);
+
 
         // Select first subject by default if none selected or if previously selected one is gone?
         // Better: try to keep the same name selected if possible

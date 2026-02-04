@@ -1,6 +1,9 @@
 <div class="dashboard-container">
     <header class="dashboard-header">
         <div class="header-content">
+            <div class="profile-image-container" *ngIf="student?.image">
+                <img [src]="student?.image" alt="Profile" class="student-profile-img">
+            </div>
             <h1>Welcome, {{ student?.nom }}</h1>
             <p class="subtitle">Class: {{ student?.classe }}</p>
         </div>

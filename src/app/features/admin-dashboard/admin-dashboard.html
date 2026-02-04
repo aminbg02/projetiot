@@ -1,0 +1,60 @@
+<div class="admin-container">
+    <div class="glass-card">
+        <div class="header">
+            <h2>Admin Dashboard</h2>
+            <button class="logout-btn" (click)="logout()">Logout</button>
+        </div>
+
+        <div class="tabs">
+            <button [class.active]="activeTab === 'teacher'" (click)="switchTab('teacher')">Add Teacher</button>
+            <button [class.active]="activeTab === 'student'" (click)="switchTab('student')">Add Student</button>
+        </div>
+
+        <div class="content">
+            <div *ngIf="successMessage" class="alert success">{{ successMessage }}</div>
+            <div *ngIf="errorMessage" class="alert error">{{ errorMessage }}</div>
+
+            <!-- Add Teacher Form -->
+            <div *ngIf="activeTab === 'teacher'" class="form-section">
+                <h3>New Teacher</h3>
+                <div class="form-group">
+                    <label>CIN</label>
+                    <input type="text" [(ngModel)]="teacherData.CIN" placeholder="Enter CIN">
+                </div>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" [(ngModel)]="teacherData.nom" placeholder="Enter Name">
+                </div>
+
+                <button class="submit-btn" (click)="addTeacher()" [disabled]="isLoading">
+                    {{ isLoading ? 'Adding...' : 'Add Teacher' }}
+                </button>
+            </div>
+
+            <!-- Add Student Form -->
+            <div *ngIf="activeTab === 'student'" class="form-section">
+                <h3>New Student</h3>
+                <div class="form-group">
+                    <label>CIN</label>
+                    <input type="text" [(ngModel)]="studentData.CIN" placeholder="Enter CIN">
+                </div>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" [(ngModel)]="studentData.nom" placeholder="Enter Name">
+                </div>
+                <div class="form-group">
+                    <label>Class (Classe)</label>
+                    <input type="text" [(ngModel)]="studentData.classe" placeholder="Enter Class">
+                </div>
+                <div class="form-group">
+                    <label>Profile Image</label>
+                    <input type="file" (change)="onFileSelected($event, 'student')" accept="image/*">
+                    <img *ngIf="studentData.image" [src]="studentData.image" class="preview-img">
+                </div>
+                <button class="submit-btn" (click)="addStudent()" [disabled]="isLoading">
+                    {{ isLoading ? 'Adding...' : 'Add Student' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

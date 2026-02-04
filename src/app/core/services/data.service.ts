@@ -28,23 +28,36 @@ export class DataService {
     }
 
     // Login method
-    login(cin: string, name: string): Observable<{ userType: 'teacher' | 'student', userData: any } | null> {
+    login(cin: string, name: string): Observable<{ userType: 'teacher' | 'student' | 'admin', userData: any } | null> {
         return from(this.checkLogin(cin, name));
     }
 
-    private async checkLogin(cin: string, name: string): Promise<{ userType: 'teacher' | 'student', userData: any } | null> {
-        console.log(`Checking login for CIN: ${cin}, Name: ${name}`);
+    private async checkLogin(cin: string, name: string): Promise<{ userType: 'teacher' | 'student' | 'admin', userData: any } | null> {
+
 
         try {
+            // Check Admin
+            if (cin === 'admin123' && name === 'admin123') {
+                return { userType: 'admin', userData: { id: 'admin', name: 'Admin', role: 'admin' } };
+            }
+
             // Check Teacher
             const teachersRef = collection(this.db, 'PROF');
             const qTeacher = query(teachersRef, where('CIN', '==', cin), where('nom', '==', name));
             const teacherSnap = await getDocs(qTeacher);
 
             if (!teacherSnap.empty) {
-                console.log('Teacher found');
+
                 const doc = teacherSnap.docs[0];
-                return { userType: 'teacher', userData: { id: doc.id, ...doc.data() } };
+                const data = doc.data();
+                return {
+                    userType: 'teacher',
+                    userData: {
+                        id: doc.id,
+                        ...data,
+                        cin: data['CIN'] || data['cin']
+                    }
+                };
             }
 
             // Check Student
@@ -53,19 +66,20 @@ export class DataService {
             const studentSnap = await getDocs(qStudent);
 
             if (!studentSnap.empty) {
-                console.log('Student found');
+
                 const doc = studentSnap.docs[0];
                 const data = doc.data();
                 // Normalize 'classe' field (handle 'Classe' from DB)
                 const userData = {
                     id: doc.id,
                     ...data,
+                    cin: data['CIN'] || data['cin'], // Ensure lowercase 'cin' exists for Model compatibility
                     classe: data['classe'] || data['Classe']
                 };
                 return { userType: 'student', userData: userData };
             }
 
-            console.log('No user found');
+
             return null;
         } catch (error: any) {
             console.error('Login error:', error);
@@ -183,10 +197,10 @@ export class DataService {
 
     // Helper to get session details
     getSession(sessionId: string): Observable<Session | undefined> {
-        console.log(`DataService: getSession called for ${sessionId}`);
+
         // Use getDocFromServer to bypass potential cache locks
         return from(getDocFromServer(doc(this.db, 'Seance', sessionId))).pipe(
-            tap((d: DocumentSnapshot) => console.log(`DataService: Firestore response for ${sessionId}, exists=${d.exists()}`)),
+
             map((d: DocumentSnapshot) => d.exists() ? { id: d.id, ...d.data() } as Session : undefined)
         );
     }
@@ -231,7 +245,7 @@ export class DataService {
 
     // Get Students by Class
     getStudentsByClass(classe: string): Observable<Student[]> {
-        console.log(`DataService: Fetching students for class '${classe}'`);
+
 
         // Query both 'Classe' and 'classe' to be safe
         const q1 = query(collection(this.db, 'Etudiant'), where('Classe', '==', classe));
@@ -256,7 +270,7 @@ export class DataService {
                 });
 
                 const students = Array.from(studentsMap.values());
-                console.log(`DataService: Found ${students.length} students for class '${classe}' (combined query)`);
+
                 return students;
             })
         );

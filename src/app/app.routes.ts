@@ -4,6 +4,7 @@ import { TeacherDashboard } from './features/teacher-dashboard/teacher-dashboard
 import { StudentDashboard } from './features/student-dashboard/student-dashboard';
 import { LectureDetails } from './features/lecture-details/lecture-details';
 import { MainLayout } from './layout/main-layout/main-layout';
+import { AdminDashboard } from './features/admin-dashboard/admin-dashboard';
 
 export const routes: Routes = [
     {
@@ -15,6 +16,7 @@ export const routes: Routes = [
             { path: 'teacher-dashboard', component: TeacherDashboard },
             { path: 'teacher/lecture/:id', component: LectureDetails },
             { path: 'student-dashboard', component: StudentDashboard },
+            { path: 'admin-dashboard', component: AdminDashboard },
 
         ]
     }
