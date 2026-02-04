@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DataService } from '../../core/services/data.service';
+import { CloudinaryService } from '../../core/services/cloudinary.service';
 import { Router } from '@angular/router';
 
 @Component({
@@ -19,8 +20,9 @@ export class AdminDashboard {
 
     teacherData = { CIN: '', nom: '' };
     studentData = { CIN: '', nom: '', classe: '', image: '' };
+    additionalImages: File[] = [];
 
-    constructor(private dataService: DataService, private router: Router) { }
+    constructor(private dataService: DataService, private cloudinaryService: CloudinaryService, private router: Router) { }
 
     switchTab(tab: 'teacher' | 'student') {
         this.activeTab = tab;
@@ -39,6 +41,12 @@ export class AdminDashboard {
                 this.errorMessage = 'Error processing image';
                 console.error(err);
             });
+        }
+    }
+
+    onAdditionalFilesSelected(event: any) {
+        if (event.target.files) {
+            this.additionalImages = Array.from(event.target.files);
         }
     }
 
@@ -133,9 +141,12 @@ export class AdminDashboard {
         };
         this.dataService.addStudent(payload).subscribe({
             next: () => {
-                this.successMessage = 'Student added successfully!';
-                this.studentData = { CIN: '', nom: '', classe: '', image: '' };
-                this.isLoading = false;
+                // 2. Upload additional images to Cloudinary
+                if (this.additionalImages.length > 0) {
+                    this.uploadAdditionalImages(cinVal);
+                } else {
+                    this.finishStudentAdd();
+                }
             },
             error: (err) => {
                 this.errorMessage = 'Failed to add student.';
@@ -143,5 +154,40 @@ export class AdminDashboard {
                 this.isLoading = false;
             }
         });
+    }
+
+    uploadAdditionalImages(cin: string) {
+        let uploadedCount = 0;
+        let errorCount = 0;
+        const total = this.additionalImages.length;
+
+        this.additionalImages.forEach(file => {
+            this.cloudinaryService.uploadImage(file, cin).subscribe({
+                next: (res) => {
+                    uploadedCount++;
+                    if (uploadedCount + errorCount === total) {
+                        this.finishStudentAdd(errorCount > 0);
+                    }
+                },
+                error: (err) => {
+                    console.error('Cloudinary upload error', err);
+                    errorCount++;
+                    if (uploadedCount + errorCount === total) {
+                        this.finishStudentAdd(true);
+                    }
+                }
+            });
+        });
+    }
+
+    finishStudentAdd(hasErrors: boolean = false) {
+        this.isLoading = false;
+        if (hasErrors) {
+            this.successMessage = 'Student added with profile picture, but some additional images failed to upload.';
+        } else {
+            this.successMessage = 'Student and all images added successfully!';
+        }
+        this.studentData = { CIN: '', nom: '', classe: '', image: '' };
+        this.additionalImages = [];
     }
 }

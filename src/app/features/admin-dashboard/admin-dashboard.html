@@ -51,6 +51,13 @@
                     <input type="file" (change)="onFileSelected($event, 'student')" accept="image/*">
                     <img *ngIf="studentData.image" [src]="studentData.image" class="preview-img">
                 </div>
+                <div class="form-group">
+                    <label>Additional Images (Cloudinary)</label>
+                    <input type="file" (change)="onAdditionalFilesSelected($event)" multiple accept="image/*">
+                    <div *ngIf="additionalImages.length > 0" class="file-count">
+                        {{ additionalImages.length }} files selected
+                    </div>
+                </div>
                 <button class="submit-btn" (click)="addStudent()" [disabled]="isLoading">
                     {{ isLoading ? 'Adding...' : 'Add Student' }}
                 </button>
